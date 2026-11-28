@@ -10,8 +10,7 @@ const PORT = process.env.PORT || 1010;
 const IS_PROD = process.env.NODE_ENV === "production";
 
 // Comma-separated, e.g. "https://your-frontend.vercel.app,http://localhost:5173"
-const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? "http://localhost:5173")
-  .split(",")
+const ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS.split(",")
   .map((s) => s.trim())
   .filter(Boolean);
 
