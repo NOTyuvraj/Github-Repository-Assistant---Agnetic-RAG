@@ -92,7 +92,7 @@ async function handleIngest(req, res) {
   if (parsed.error) return res.status(400).json({ error: parsed.error });
 
   try {
-    const result = await ingestOnce(parsed.repoURL, parsed.branch);
+    const result = await ingestOnce(parsed.repoURL, undefined);
     return res.json({ success: true, ...result });
   } catch (err) {
     return sendServerError(res, "Ingest error", err);
