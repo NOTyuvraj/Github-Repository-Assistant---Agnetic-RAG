@@ -87,6 +87,7 @@ function sendServerError(res, label, err) {
 }
 
 async function handleIngest(req, res) {
+  console.log("Ingest body:", req.body);
   const parsed = validateIngestBody(req.body);
   if (parsed.error) return res.status(400).json({ error: parsed.error });
 
