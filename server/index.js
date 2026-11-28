@@ -8,6 +8,7 @@ import { ingestionOrchestrator } from "./ingestion/ingestion.orchestrator.js";
 
 const PORT = process.env.PORT || 1010;
 const IS_PROD = process.env.NODE_ENV === "production";
+const app = express();
 
 // Comma-separated, e.g. "https://your-frontend.vercel.app,http://localhost:5173"
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? "http://localhost:5173")
@@ -34,7 +35,6 @@ const GITHUB_RE = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+?(\.git)?\/?$/i;
 const BRANCH_RE = /^(?!-)[\w./-]{1,100}$/;
 const MAX_QUERY_LENGTH = 2000;
 
-const app = express();
 app.set("trust proxy", 1); // behind Render's proxy; needed for per-IP rate limiting
 
 app.use(cors({ origin: ALLOWED_ORIGINS }));
