@@ -1,0 +1,1037 @@
+{
+  "label": "v2",
+  "date": "2026-11-28T16:55:28.971792+00:00",
+  "commit": "1c68cf1",
+  "apiUrl": "http://localhost:1010",
+  "sessionId": "repo-c777d402d08805b4b73dedf194b3a39eed1741688ab9eb2a",
+  "judgeModel": "openai/gpt-oss-120b",
+  "dataset": "gdDataset.jsonl",
+  "k": 5,
+  "summary": {
+    "questions": 20,
+    "failedRequests": 0,
+    "answerable": 18,
+    "unanswerable": 2,
+    "hit1": 0.6111111111111112,
+    "hitK": 0.8333333333333334,
+    "recallK": 0.787037037037037,
+    "mrr": 0.7314814814814814,
+    "pointCoverage": 0.8148148148148148,
+    "fullyCorrect": 0.6111111111111112,
+    "fabrication": 0.05555555555555555,
+    "abstention": 1.0,
+    "latencyP50": 53.61,
+    "latencyP95": 82.1,
+    "byCategory": {
+      "code-understanding": {
+        "questions": 6,
+        "failedRequests": 0,
+        "answerable": 6,
+        "unanswerable": 0,
+        "hit1": 1.0,
+        "hitK": 1.0,
+        "recallK": 1.0,
+        "mrr": 1.0,
+        "pointCoverage": 1.0,
+        "fullyCorrect": 1.0,
+        "fabrication": 0.0,
+        "abstention": null,
+        "latencyP50": 45.55,
+        "latencyP95": 52.85
+      },
+      "cross-file-reasoning": {
+        "questions": 6,
+        "failedRequests": 0,
+        "answerable": 6,
+        "unanswerable": 0,
+        "hit1": 0.5,
+        "hitK": 0.8333333333333334,
+        "recallK": 0.75,
+        "mrr": 0.6666666666666666,
+        "pointCoverage": 0.9166666666666666,
+        "fullyCorrect": 0.6666666666666666,
+        "fabrication": 0.0,
+        "abstention": null,
+        "latencyP50": 53.61,
+        "latencyP95": 80.45
+      },
+      "source-navigation": {
+        "questions": 2,
+        "failedRequests": 0,
+        "answerable": 2,
+        "unanswerable": 0,
+        "hit1": 0.5,
+        "hitK": 0.5,
+        "recallK": 0.3333333333333333,
+        "mrr": 0.5833333333333334,
+        "pointCoverage": 0.41666666666666663,
+        "fullyCorrect": 0.0,
+        "fabrication": 0.0,
+        "abstention": null,
+        "latencyP50": 70.21,
+        "latencyP95": 82.1
+      },
+      "test-discovery": {
+        "questions": 4,
+        "failedRequests": 0,
+        "answerable": 4,
+        "unanswerable": 0,
+        "hit1": 0.25,
+        "hitK": 0.75,
+        "recallK": 0.75,
+        "mrr": 0.5,
+        "pointCoverage": 0.5833333333333333,
+        "fullyCorrect": 0.25,
+        "fabrication": 0.25,
+        "abstention": null,
+        "latencyP50": 55.05,
+        "latencyP95": 73.62
+      },
+      "unanswerable": {
+        "questions": 2,
+        "failedRequests": 0,
+        "answerable": 0,
+        "unanswerable": 2,
+        "hit1": null,
+        "hitK": null,
+        "recallK": null,
+        "mrr": null,
+        "pointCoverage": null,
+        "fullyCorrect": null,
+        "fabrication": null,
+        "abstention": 1.0,
+        "latencyP50": 53.36,
+        "latencyP95": 93.59
+      }
+    }
+  },
+  "rows": [
+    {
+      "id": "express-001",
+      "category": "code-understanding",
+      "question": "How does Express create an application instance?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "lib/express.js",
+          "symbol": "createApplication"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "Creates a callable application function",
+        "Mixes in EventEmitter and application methods",
+        "Creates application-specific request and response prototypes",
+        "Calls app.init() before returning the application"
+      ],
+      "actualAnswer": "Express creates an application instance by exporting a function that internally calls the `createApplication` helper in **lib/express.js**.  \nThe `createApplication` routine builds an *app* object that is itself a function ready to act as a request handler, mixes in the necessary prototypes, sets up `request` and `response` prototypes, initializes middleware handling, and finally returns the `app` function.\n\n**Key steps in the creation**\n\n| Step | Code snippet | Explanation |\n|------|--------------|-------------|\n| 1. Define the app function | `var app = function(req, res, next) { app.handle(req, res, next); };` (lib/express.js 36-37) | The app is a callable function that delegates to `app.handle`. |\n| 2. Mix in EventEmitter and core prototype | `mixin(app, EventEmitter.prototype, false); mixin(app, proto, false);` (lib/express.js 42-43) | Adds event‑emitting capability and the standard Express prototype methods. |\n| 3. Attach request/response prototypes | `app.request = Object.create(req, { app: { … } })` and similar for `app.response` (lib/express.js 46-53) | Provides per‑request and per‑response objects with a reference back to the app. |\n| 4. Initialize middleware stack | `app.init();` (lib/express.js 55) | Sets up routing, middleware, and other internal structures. |\n| 5. Return the app | `return app;` (lib/express.js 56) | The function returned is what callers receive as the Express application instance. |\n\n**Where it is invoked**\n\n* In the example `examples/view‑locals/index.js` the Express module is required and called as a function to obtain an instance:\n  * `var express = require('../..');`  \n  * `var app = express();` (examples/view‑locals/index.js 4-5)  \n* The test suite also does the same:  \n  * `var app = express();` (test/res.json.js 4-5)\n\nThus, calling `express()` (the exported function) internally runs the `createApplication` routine, producing an application instance that is a function capable of handling HTTP requests and which has been enriched with Express’s core functionality.",
+      "sources": [
+        "lib/express.js:36-56",
+        "Readme.md:89-119",
+        "test/acceptance/web-service.js:2-105",
+        "lib/response.js:15-692",
+        "examples/view-locals/index.js:7-155",
+        "test/res.json.js:3-186"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 11.35,
+      "metrics": {
+        "hit1": 1,
+        "hitK": 1,
+        "recallK": 1.0,
+        "rr": 1.0,
+        "firstHitRank": 1
+      },
+      "judge": {
+        "points": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "score": 1.0,
+        "verdict": "correct",
+        "fabrication": false,
+        "reason": "The answer explicitly covers each listed point with concrete code references and does not contain invented information."
+      }
+    },
+    {
+      "id": "express-002",
+      "category": "code-understanding",
+      "question": "How are app.request and app.response created, and how does each expose its application?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "lib/express.js",
+          "symbol": "createApplication"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "Creates app.request using Object.create with the base request prototype",
+        "Creates app.response using Object.create with the base response prototype",
+        "Defines an app property on each prototype that references the application"
+      ],
+      "actualAnswer": "**Creation**\n\nIn `createApplication()` (see `lib/express.js` lines 36‑56) the two prototypes are built by cloning the underlying request and response prototypes:\n\n```js\n// expose the prototype that will get set on requests\napp.request = Object.create(req, {\n  app: { configurable: true, enumerable: true, writable: true, value: app }\n})\n\n// expose the prototype that will get set on responses\napp.response = Object.create(res, {\n  app: { configurable: true, enumerable: true, writable: true, value: app }\n})\n```\n\n`Object.create(req, …)` creates a new object whose prototype is `req` (the request prototype from Express).  \n`Object.create(res, …)` does the same for `res` (the response prototype).\n\n**Exposing the application**\n\nBoth objects are given an `app` property that holds a reference to the current application instance:\n\n- `app.request.app` → the Express app that created it  \n- `app.response.app` → the same Express app\n\nThe property is defined with `{ configurable: true, enumerable: true, writable: true, value: app }`, making it readable from any request or response object that inherits from these prototypes. Thus, each request/response can access the application via `req.app` or `res.app`.",
+      "sources": [
+        "lib/express.js:36-56",
+        "test/exports.js:3-82",
+        "test/res.sendStatus.js:3-44",
+        "examples/view-locals/index.js:7-155",
+        "History.md:15-54"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 36.48,
+      "metrics": {
+        "hit1": 1,
+        "hitK": 1,
+        "recallK": 1.0,
+        "rr": 1.0,
+        "firstHitRank": 1
+      },
+      "judge": {
+        "points": [
+          true,
+          true,
+          true
+        ],
+        "score": 1.0,
+        "verdict": "correct",
+        "fabrication": false,
+        "reason": "The answer correctly states that app.request and app.response are created via Object.create from the base prototypes and that each gets an app property referencing the application, with no fabricated information."
+      }
+    },
+    {
+      "id": "express-003",
+      "category": "code-understanding",
+      "question": "What does app.handle() do before delegating a request to the router?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "lib/application.js",
+          "symbol": "app.handle"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "Creates a finalhandler callback if no callback is provided",
+        "Links req.res and res.req",
+        "Sets request and response prototypes for the application",
+        "Initializes res.locals when needed",
+        "Delegates to this.router.handle(req, res, done)"
+      ],
+      "actualAnswer": "`app.handle()` performs a series of setup steps on the request and response objects **before** handing the request off to the router.  \nFrom the source in `lib/application.js` (lines 152‑178) the function does the following:\n\n1. **Creates a “done” callback** – either the supplied `callback` or a default `finalhandler` that logs errors via `logerror`.  \n   `var done = callback || finalhandler(req, res, { env: this.get('env'), onerror: logerror.bind(this) });`  (152‑155)\n\n2. **Adds an “X‑Powered‑By” header** if the application has the setting enabled.  \n   `if (this.enabled('x-powered-by')) { res.setHeader('X-Powered-By', 'Express'); }` (157‑160)\n\n3. **Sets circular references** so that `req.res` points to the response and `res.req` points to the request.  \n   `req.res = res; res.req = req;` (162‑163)\n\n4. **Replaces the prototypes** of the request and response objects with the application‑level prototypes.  \n   ```\n   Object.setPrototypeOf(req, this.request)\n   Object.setPrototypeOf(res, this.response)\n   ``` (165‑168)\n\n5. **Initialises `res.locals`** if it hasn’t already been created, using a plain‑object prototype.  \n   ```\n   if (!res.locals) {\n     res.locals = Object.create(null);\n   }\n   ``` (170‑174)\n\n6. Finally, **delegates the request to the router**:  \n   `this.router.handle(req, res, done);` (176‑178)\n\nThese steps set up headers, circular references, prototype inheritance, and local variables before the router processes the request.",
+      "sources": [
+        "lib/application.js:152-178",
+        "lib/application.js:190-244",
+        "lib/express.js:36-56",
+        "test/res.location.js:3-304"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 45.55,
+      "metrics": {
+        "hit1": 1,
+        "hitK": 1,
+        "recallK": 1.0,
+        "rr": 1.0,
+        "firstHitRank": 1
+      },
+      "judge": {
+        "points": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "score": 1.0,
+        "verdict": "correct",
+        "fabrication": false,
+        "reason": "All listed steps are correctly described and no false claims are made."
+      }
+    },
+    {
+      "id": "express-004",
+      "category": "code-understanding",
+      "question": "How does app.use() parse its mount path and middleware arguments?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "lib/application.js",
+          "symbol": "app.use"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "Defaults the mount path to slash when the first argument is not a path",
+        "Separates the mount path from middleware arguments",
+        "Flattens middleware arguments",
+        "Rejects invalid middleware arguments",
+        "Registers middleware with the router"
+      ],
+      "actualAnswer": "**How `app.use()` figures out the mount path and the list of middleware functions**\n\n1. **Initial defaults**\n\n   ```js\n   var offset = 0;      // index of the first middleware argument\n   var path   = '/';    // default mount point\n   ```  \n   (`190‑192`)\n\n2. **Detect a path argument**\n\n   * If the first argument (`fn`) is **not a function**, it is examined to see whether it is a path string.\n   * The code walks through any nested arrays (`while (Array.isArray(arg) …)`) to find the first non‑array element (`198‑201`).  \n   * If that element is still **not a function**, the first argument is taken to be the mount path (`204‑207`).  \n   * When a path is supplied, `offset` is set to `1` so that the path is excluded from the middleware list.\n\n   (`194‑207`)\n\n3. **Collect the middleware functions**\n\n   * All arguments after the offset are taken (`slice.call(arguments, offset)`) and flattened into a single array (`fns`).  \n   * `flatten.call(..., Infinity)` turns nested arrays of middleware into a flat array.\n\n   (`210`)\n\n4. **Error if no middleware provided**\n\n   ```js\n   if (fns.length === 0) {\n     throw new TypeError('app.use() requires a middleware function')\n   }\n   ```  \n   (`212‑213`)\n\n5. **Mount each function**\n\n   ```js\n   fns.forEach(function (fn) {\n     // non‑Express app\n     if (!fn || !fn.handle || !fn.set) {\n       return router.use(path, fn);\n     }\n\n     // Express sub‑app\n     debug('.use app under %s', path);\n     fn.mountpath = path;\n     fn.parent = this;\n\n     router.use(path, function mounted_app(req, res, next) {\n       var orig = req.app;\n       fn.handle(req, res, function (err) {\n         Object.setPrototypeOf(req, orig.request);\n         Object.setPrototypeOf(res, orig.response);\n         next(err);\n       });\n     });\n\n     fn.emit('mount', this);\n   }, this);\n   ```  \n   (`219‑241`)\n\n   * If the function does **not** look like an Express app (`!fn || !fn.handle || !fn.set`), it is passed straight to the router (`router.use(path, fn)`).\n   * If it **is** an Express sub‑app, it is mounted at the computed `path`, its `mountpath` and `parent` properties are set, and a wrapper is used to preserve the original `req.app`/`res.app` prototypes.\n\n6. **Return the app**\n\n   ```js\n   return this;\n   ```  \n   (`243‑244`)\n\nIn summary, `app.use()` treats the first non‑function argument as the mount path (defaulting to “/”), collects the remaining arguments (flattened from any nested arrays) as middleware functions, and mounts each one onto the router, handling plain middleware or nested Express sub‑apps differently.",
+      "sources": [
+        "lib/application.js:190-244",
+        "examples/view-locals/index.js:7-155",
+        "examples/error-pages/index.js:7-103",
+        "test/res.location.js:3-304"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 52.85,
+      "metrics": {
+        "hit1": 1,
+        "hitK": 1,
+        "recallK": 1.0,
+        "rr": 1.0,
+        "firstHitRank": 1
+      },
+      "judge": {
+        "points": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "score": 1.0,
+        "verdict": "correct",
+        "fabrication": false,
+        "reason": "The answer explicitly covers each checklist item without introducing made‑up information."
+      }
+    },
+    {
+      "id": "express-005",
+      "category": "cross-file-reasoning",
+      "question": "How does Express handle an error when app.handle() is called without a completion callback?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "lib/application.js",
+          "symbol": "app.handle"
+        },
+        {
+          "filePath": "test/app.routes.error.js",
+          "symbol": "route error handling tests"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "app.handle() creates a finalhandler callback when no callback is supplied",
+        "The completion handler is passed to the router",
+        "The route error tests demonstrate observable error-handling behavior",
+        "Does not claim that the external router implementation is defined in this repository"
+      ],
+      "actualAnswer": "When `app.handle(req, res)` is invoked **without** a user‑supplied `callback`, Express falls back to its built‑in *final handler*.\n\n```js\n// lib/application.js\napp.handle = function handle(req, res, callback) {\n  // final handler\n  var done = callback || finalhandler(req, res, {\n    env: this.get('env'),\n    onerror: logerror.bind(this)\n  });\n  …\n  this.router.handle(req, res, done);\n};\n```\n\n* If `callback` is undefined, `done` becomes the result of `finalhandler(req, res, …)`.  \n* `finalhandler` receives the request and response objects, the current environment (`this.get('env')`), and a custom `onerror` function that logs the error via `logerror`.  \n* The router (`this.router`) then processes the request and, when it finishes (or encounters an error), calls `done`.  \n* Because `done` is the `finalhandler` callback, any error that bubbles up is handled by that function, which sends an appropriate HTTP response and performs logging.\n\nThus, when `app.handle()` is called without a completion callback, Express delegates error handling to **`finalhandler`**, ensuring that errors are logged and a proper response is sent to the client.",
+      "sources": [
+        "lib/application.js:152-178",
+        "lib/application.js:16-482",
+        "package.json",
+        "lib/response.js:924-1012",
+        "examples/error/index.js:7-53",
+        "test/Route.js:3-274",
+        "test/app.routes.error.js:3-62",
+        "lib/express.js:36-56"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 80.45,
+      "metrics": {
+        "hit1": 1,
+        "hitK": 1,
+        "recallK": 0.5,
+        "rr": 1.0,
+        "firstHitRank": 1
+      },
+      "judge": {
+        "points": [
+          true,
+          true,
+          false,
+          true
+        ],
+        "score": 0.75,
+        "verdict": "partial",
+        "fabrication": false,
+        "reason": "Points 1,2,4 are addressed; point 3 is missing, no fabricated claims detected."
+      }
+    },
+    {
+      "id": "express-006",
+      "category": "cross-file-reasoning",
+      "question": "How do application creation and request handling work together to provide app-specific request and response behavior?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "lib/express.js",
+          "symbol": "createApplication"
+        },
+        {
+          "filePath": "lib/application.js",
+          "symbol": "app.handle"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "createApplication creates app.request and app.response",
+        "Each prototype exposes its application through an app property",
+        "app.handle assigns the application's prototypes to req and res",
+        "Request handling delegates to the router"
+      ],
+      "actualAnswer": "**How Express creates an application and how that application drives request/response behavior**\n\n1. **`express()` creates a new application instance**\n\n   The exported `express` function calls the helper `createApplication` (see *lib/express.js*).  \n   ```js\n   function createApplication() {\n     var app = function(req, res, next) {\n       app.handle(req, res, next);\n     };\n   ```\n   *Lines 36‑38*  \n   The returned `app` is a *function* that can be invoked with a `req`, `res` and `next` – this is what the test `app.should be callable` confirms (`express()` is a function).  \n\n2. **Mixin the application with helpers**\n\n   ```js\n   mixin(app, EventEmitter.prototype, false);\n   mixin(app, proto, false);\n   ```\n   *Lines 40‑41*  \n   The `app` object receives all the methods from Node’s `EventEmitter` and from `proto` (the application prototype). These give the app its own methods such as `app.use`, `app.get`, `app.set`, etc.  \n\n3. **Create per‑app request and response prototypes**\n\n   ```js\n   app.request = Object.create(req, {\n     app: { configurable: true, enumerable: true, writable: true, value: app }\n   });\n\n   app.response = Object.create(res, {\n     app: { configurable: true, enumerable: true, writable: true, value: app }\n   });\n   ```\n   *Lines 44‑53*  \n   Two new prototype objects are created:\n\n   * `app.request` is an object that inherits from the base request prototype `req`.  \n   * `app.response` inherits from the base response prototype `res`.\n\n   Both prototypes receive an `app` property that points back to the application instance.  \n   These prototypes are what give every incoming request/response pair the *app‑specific* behavior – e.g. `express.request.foo` or `express.response.foo` in the tests.  \n\n4. **Initialize the application**\n\n   ```js\n   app.init();\n   return app;\n   ```\n   *Line 55*  \n   `app.init()` (defined on `proto`) sets up defaults such as the middleware stack, routing tables, and environment‑specific settings (`app.enabled('view cache')` etc.).  \n\n5. **Handling a request**\n\n   When a request arrives (via the test `request(app).get('/')`), the `app` function is called:\n\n   ```js\n   var app = express();          // creates the app\n   app.use(function (req, res) { // middleware added to the stack\n     res.status(200).end();\n   });\n   request(app).get('/').expect(200);   // triggers app(req, res, next)\n   ```\n\n   Inside the function body (lines 36‑38), `app.handle(req, res, next)` is executed. `app.handle` (implemented on `proto`) is responsible for:\n\n   * creating a new request object whose prototype is `app.request`\n   * creating a new response object whose prototype is `app.response`\n   * running the middleware stack against that pair\n   * ultimately producing the status code, headers, body, etc.\n\n   Because the request and response objects are built from the per‑app prototypes, any methods or properties added to `express.request` or `express.response` (or overridden on a specific `app` instance) are available during that request’s lifecycle.  \n   The tests for prototype modification (`express.request.foo`, `express.response.foo`) confirm that the per‑app prototypes are indeed used for each request/response.\n\n---\n\n### Summary\n\n* `express()` → `createApplication()`  \n  * Creates a function `app(req, res, next)` that calls `app.handle(...)`.  \n  * Mixin `EventEmitter` and application prototype (`proto`).  \n  * Build per‑app `app.request` and `app.response` prototypes that inherit from the base request/response and include a back‑reference to the app.  \n  * Call `app.init()` to wire defaults.\n\n* When a request is handled, `app.handle` generates request/response objects from these prototypes, runs the middleware stack, and returns the final response.  \n  This mechanism gives each application its own request and response behavior while still re‑using the core Express code.",
+      "sources": [
+        "test/res.status.js:2-205",
+        "package.json:-1--1",
+        "Readme.md:177-185",
+        "test/exports.js:3-82",
+        "Readme.md:149-159",
+        "test/app.js:3-120",
+        "lib/express.js:36-56",
+        "package.json"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 74.98,
+      "metrics": {
+        "hit1": 0,
+        "hitK": 0,
+        "recallK": 0.0,
+        "rr": 0.16666666666666666,
+        "firstHitRank": 6
+      },
+      "judge": {
+        "points": [
+          true,
+          true,
+          true,
+          false
+        ],
+        "score": 0.75,
+        "verdict": "partial",
+        "fabrication": false,
+        "reason": "The answer covers points 1-3 but does not mention delegating to the router, and contains no fabricated claims."
+      }
+    },
+    {
+      "id": "express-007",
+      "category": "cross-file-reasoning",
+      "question": "What does Express do when app.use() mounts another Express application?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "lib/application.js",
+          "symbol": "app.use"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "Recognizes a mounted Express application",
+        "Sets the mounted application's mountpath and parent",
+        "Wraps the mounted application's handler",
+        "Restores the original request and response prototypes after the mounted app callback",
+        "Emits the mount event on the child application"
+      ],
+      "actualAnswer": "Express treats another Express application passed to `app.use()` as a “mounted app”.  \nWhen the argument has a `handle` method (i.e., it looks like an Express app) Express:\n\n1. **Records the mount point and parent**  \n   ```js\n   fn.mountpath = path;          // line 207\n   fn.parent = this;             // line 208\n   ```  \n   These properties allow the child app to know under which path it is mounted and which app is its parent.\n\n2. **Wraps the child app’s request handling**  \n   ```js\n   router.use(path, function mounted_app(req, res, next) {\n     var orig = req.app;                        // line 213\n     fn.handle(req, res, function (err) {        // line 214\n       Object.setPrototypeOf(req, orig.request); // line 215\n       Object.setPrototypeOf(res, orig.response);// line 216\n       next(err);                                // line 217\n     });\n   });\n   ```  \n   The wrapper calls the child app’s `handle` method and, after it finishes, restores the original `req` and `res` prototypes. This prevents the child app from altering the request/response objects of the parent.\n\n3. **Emits a `mount` event on the child app**  \n   ```js\n   fn.emit('mount', this);            // line 219\n   ```  \n   The event can be listened to by the child app to perform mount‑time setup.\n\nThese steps are executed only when the passed argument is recognized as an Express app; otherwise the middleware is passed straight to the router (`router.use(path, fn)` – lines 199‑202).",
+      "sources": [
+        "test/req.is.js:3-299",
+        "test/res.json.js:3-186",
+        "lib/application.js:190-244"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 76.02,
+      "metrics": {
+        "hit1": 0,
+        "hitK": 1,
+        "recallK": 1.0,
+        "rr": 0.3333333333333333,
+        "firstHitRank": 3
+      },
+      "judge": {
+        "points": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "score": 1.0,
+        "verdict": "correct",
+        "fabrication": false,
+        "reason": "All five expected points are explicitly addressed and no fabricated claims are present."
+      }
+    },
+    {
+      "id": "express-008",
+      "category": "cross-file-reasoning",
+      "question": "How does the callable Express application function reach app.handle()?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "lib/express.js",
+          "symbol": "createApplication"
+        },
+        {
+          "filePath": "lib/application.js",
+          "symbol": "app.handle"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "The application function accepts req, res, and next",
+        "The function delegates to app.handle(req, res, next)",
+        "app.handle prepares request handling and delegates to the router"
+      ],
+      "actualAnswer": "The Express application that is returned by `express()` is **itself a function**.  \nWhen this function is called (e.g., by the test suite or an HTTP server), it immediately\ndelegates the request to the `app.handle` method that was added to the same object.\n\n**Where it happens**\n\n1. **Creating the callable app** – `lib/express.js`  \n   ```js\n   function createApplication() {\n     var app = function(req, res, next) {\n       app.handle(req, res, next);   // <‑‑ forwards to app.handle\n     };\n     …\n     return app;\n   }\n   ```  \n   (lines 36‑44)  \n   The returned `app` is a function whose body contains the call to `app.handle`.\n\n2. **Defining the handle method** – `lib/application.js`  \n   ```js\n   app.handle = function handle(req, res, callback) {\n     ...\n     this.router.handle(req, res, done);\n   };\n   ```  \n   (lines 152‑178)  \n   This method is added to the same `app` object.\n\nBecause the `app` object is both a function and an object that carries the `handle` property, invoking the app as a function (`app(req, res, next)`) causes the inner function to call `app.handle`, which in turn runs the request‑handling pipeline.\n\nThus, the path is:\n\n```\nexpress() → createApplication() → returns app (a function)\n   app(req,res,next) → calls app.handle(req,res,next)\n   app.handle(...) → processes the request\n```\n\nThe code above shows exactly how the callable Express application reaches `app.handle()`.",
+      "sources": [
+        "lib/application.js:152-178",
+        "lib/express.js:36-56",
+        "lib/application.js:190-244",
+        "test/res.type.js:3-113",
+        "test/req.is.js:3-299",
+        "examples/view-locals/index.js:7-155"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 53.61,
+      "metrics": {
+        "hit1": 1,
+        "hitK": 1,
+        "recallK": 1.0,
+        "rr": 1.0,
+        "firstHitRank": 1
+      },
+      "judge": {
+        "points": [
+          true,
+          true,
+          true
+        ],
+        "score": 1.0,
+        "verdict": "correct",
+        "fabrication": false,
+        "reason": "The answer correctly states the function signature, its delegation to app.handle, and that app.handle forwards to the router without fabricating details."
+      }
+    },
+    {
+      "id": "express-009",
+      "category": "code-understanding",
+      "question": "How are HTTP method handlers such as app.get() and app.post() registered on an Express application?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "lib/application.js",
+          "symbol": "methods.forEach"
+        },
+        {
+          "filePath": "lib/application.js",
+          "symbol": "app.route"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "Express iterates over supported HTTP methods to define application methods",
+        "The generated methods create or obtain a route for the path",
+        "The route method receives the supplied callbacks",
+        "The application method returns the app for chaining",
+        "app.get with a single argument is handled as a settings lookup"
+      ],
+      "actualAnswer": "HTTP method handlers are attached to the Express application by adding a function for each HTTP verb to the `app` object.  \nWhen `methods.forEach` runs, it creates a property on `app` named after each HTTP method (e.g., `app.get`, `app.post`, …). Each of these functions:\n\n1. Calls `this.route(path)` to obtain (or create) the internal route object for the given path.  \n2. Delegates the handler registration to that route by invoking `route[method]` with the remaining arguments.  \n3. Returns `this` to allow chaining.\n\n```js\n// lib/application.js\nmethods.forEach(function (method) {\n  app[method] = function (path) {\n    if (method === 'get' && arguments.length === 1) {\n      return this.set(path);          // special case for getting a setting\n    }\n\n    var route = this.route(path);     // get or create the route\n    route[method].apply(route, slice.call(arguments, 1));\n    return this;                     // enable chaining\n  };\n});\n```\n*(Lines 16‑48 of `lib/application.js`)*\n\nThus, calling `app.get('/foo', handler)` or `app.post('/bar', handler)` ultimately registers the handler by adding it to the internal routing table via the `route[method]` call.",
+      "sources": [
+        "lib/application.js:16-482",
+        "History.md:15-54",
+        "examples/cookies/index.js:7-53",
+        "examples/error/index.js:7-53",
+        "examples/auth/index.js:7-134",
+        "examples/route-separation/index.js:7-55"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 45.55,
+      "metrics": {
+        "hit1": 1,
+        "hitK": 1,
+        "recallK": 1.0,
+        "rr": 1.0,
+        "firstHitRank": 1
+      },
+      "judge": {
+        "points": [
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        "score": 1.0,
+        "verdict": "correct",
+        "fabrication": false,
+        "reason": "The answer correctly covers all listed points and contains no invented information."
+      }
+    },
+    {
+      "id": "express-010",
+      "category": "code-understanding",
+      "question": "How does app.all() register callbacks for a route?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "lib/application.js",
+          "symbol": "app.all"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "Creates a route for the supplied path",
+        "Copies the callback arguments",
+        "Registers the callbacks across supported HTTP methods",
+        "Returns the application for chaining"
+      ],
+      "actualAnswer": "`app.all()` creates a route for the given `path` and then registers the supplied callback(s) on that route **for every HTTP verb**.  \nThe implementation is in `lib/application.js`:\n\n```js\napp.all = function all(path) {\n  var route = this.route(path);\n  var args = slice.call(arguments, 1);\n\n  for (var i = 0; i < methods.length; i++) {\n    route[methods[i]].apply(route, args);\n  }\n\n  return this;\n};\n```\n(494‑503)\n\n* `this.route(path)` returns a `Route` instance (see `Route` in `test/Route.js`).  \n* `methods` is the array of HTTP verbs (e.g., `GET`, `POST`, etc.).  \n* For each verb, `route[methods[i]]` (e.g., `route.get`, `route.post`) is called with the same callback arguments (`args`).  \n\nThus, calling `app.all('/foo', fn)` registers `fn` as a handler on the `Route` for every supported HTTP method. The route then uses these handlers when dispatching requests, as demonstrated in the tests (`test/app.all.js` and `test/Route.js`).",
+      "sources": [
+        "lib/application.js:494-503",
+        "test/app.all.js:3-38",
+        "test/Route.js:3-274",
+        "examples/route-map/index.js:14-29",
+        "test/app.route.js:3-197"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 49.41,
+      "metrics": {
+        "hit1": 1,
+        "hitK": 1,
+        "recallK": 1.0,
+        "rr": 1.0,
+        "firstHitRank": 1
+      },
+      "judge": {
+        "points": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "score": 1.0,
+        "verdict": "correct",
+        "fabrication": false,
+        "reason": "The answer explicitly describes creating a route, copying arguments, registering callbacks for each method, and returning the app, with no fabricated claims."
+      }
+    },
+    {
+      "id": "express-011",
+      "category": "cross-file-reasoning",
+      "question": "How does app.path() calculate the path of a mounted sub-application?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "lib/application.js",
+          "symbol": "app.path"
+        },
+        {
+          "filePath": "lib/application.js",
+          "symbol": "app.use"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "Returns an empty string when the app has no parent",
+        "Uses the parent application's path",
+        "Combines the parent path with the mounted application's mountpath",
+        "app.use establishes the parent and mountpath relationships"
+      ],
+      "actualAnswer": "`app.path()` builds the full canonical path of a mounted sub‑application by walking up the mount hierarchy and concatenating each sub‑application’s own `mountpath` to its parent’s path.\n\nFrom **lib/application.js** (lines 399‑403):\n\n```js\napp.path = function path() {\n  return this.parent\n    ? this.parent.path() + this.mountpath\n    : '';\n};\n```\n\n* When the application has no `parent` (i.e., it is the top‑level app), the function returns an empty string (`''`), representing the root path.  \n* If the application has a parent, it recursively calls `parent.path()` to obtain the parent’s full path and then appends its own `mountpath` (`this.mountpath`).  \n\n`mountpath` is assigned when the sub‑application is mounted, in `app.use` (lines 190‑244):\n\n```js\nfn.mountpath = path;\nfn.parent = this;\n```\n\nSo, for example:\n\n```\napp.use('/blog', blog);        // blog.parent = app, blog.mountpath = '/blog'\nblog.use('/admin', blogAdmin); // blogAdmin.parent = blog, blogAdmin.mountpath = '/admin'\n```\n\nCalling `blogAdmin.path()` executes:\n\n```\nblogAdmin.parent.path() + blogAdmin.mountpath\n=> blog.path() + '/admin'\n=> (app.path() + '/blog') + '/admin'\n=> '' + '/blog/admin'\n=> '/blog/admin'\n```\n\nThus, `app.path()` concatenates each mounting level’s path segments, producing the canonical absolute path of the mounted sub‑application.",
+      "sources": [
+        "test/app.js:3-120",
+        "lib/application.js:399-403",
+        "lib/application.js:190-244",
+        "test/req.baseUrl.js:3-88",
+        "examples/view-locals/index.js:7-155"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 5.36,
+      "metrics": {
+        "hit1": 0,
+        "hitK": 1,
+        "recallK": 1.0,
+        "rr": 0.5,
+        "firstHitRank": 2
+      },
+      "judge": {
+        "points": [
+          true,
+          true,
+          true,
+          true
+        ],
+        "score": 1.0,
+        "verdict": "correct",
+        "fabrication": false,
+        "reason": "The answer explicitly covers all four checklist items and does not contain any invented details."
+      }
+    },
+    {
+      "id": "express-012",
+      "category": "cross-file-reasoning",
+      "question": "How does Express expose the application through req.app and res.app?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "lib/express.js",
+          "symbol": "createApplication"
+        },
+        {
+          "filePath": "lib/application.js",
+          "symbol": "app.handle"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "The application is stored as an app property on request and response prototypes",
+        "app.handle assigns those prototypes to the current request and response",
+        "The properties refer to the relevant Express application"
+      ],
+      "actualAnswer": "**How Express makes the `app` object available as `req.app` and `res.app`**\n\nWhen an Express application is created (`createApplication()` in *lib/express.js*), it builds two prototype objects that will be used for all incoming requests and responses:\n\n```js\n// expose the prototype that will get set on requests\napp.request = Object.create(req, {\n  app: { configurable: true, enumerable: true, writable: true, value: app }\n})\n\n// expose the prototype that will get set on responses\napp.response = Object.create(res, {\n  app: { configurable: true, enumerable: true, writable: true, value: app }\n})\n```\n*lib/express.js, lines 43‑55*\n\n- `app.request` is created from the native `req` object and receives an **`app` property whose value is the application instance** (`app`).  \n- `app.response` is created from the native `res` object and likewise receives an **`app` property** whose value is the application instance.\n\nWhen Express handles a request, the request and response objects are created with these prototypes:\n\n```js\nvar app = function(req, res, next) {\n  app.handle(req, res, next);\n};\n```\n\nBecause `req` is instantiated with the `app.request` prototype, it inherits the `app` property. Thus `req.app` refers to the Express application that created the request. The same applies to the response: `res.app` points to the same application instance.\n\n---\n\n### When mounting a sub‑application\n\nIf an app is mounted as middleware (`app.use()` in *lib/application.js*), Express temporarily changes the prototypes of the request/response so that the sub‑app can access its own `app` object:\n\n```js\nrouter.use(path, function mounted_app(req, res, next) {\n  var orig = req.app;          // the parent app\n  fn.handle(req, res, function (err) {\n    Object.setPrototypeOf(req, orig.request)\n    Object.setPrototypeOf(res, orig.response)\n    next(err);\n  });\n});\n```\n*lib/application.js, lines 191‑207*\n\nAfter the sub‑app finishes handling, the original prototypes (and therefore the original `app` reference) are restored.\n\n---\n\n**Bottom line**\n\nExpress exposes the application through `req.app` and `res.app` by creating request/response prototypes that include an `app` property pointing to the application instance, and by ensuring that the prototypes used for each request/response inherit from those prototypes. This is set up during application creation (lines 43‑55 of *lib/express.js*) and restored appropriately when sub‑applications are mounted (lines 191‑207 of *lib/application.js*).",
+      "sources": [
+        "lib/express.js:36-56",
+        "test/exports.js:3-82",
+        "lib/application.js:190-244",
+        "test/req.is.js:3-299",
+        "examples/mvc/index.js:7-95"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 25.83,
+      "metrics": {
+        "hit1": 1,
+        "hitK": 1,
+        "recallK": 1.0,
+        "rr": 1.0,
+        "firstHitRank": 1
+      },
+      "judge": {
+        "points": [
+          true,
+          true,
+          true
+        ],
+        "score": 1.0,
+        "verdict": "correct",
+        "fabrication": false,
+        "reason": "All three expected points are explicitly addressed and no false information is presented."
+      }
+    },
+    {
+      "id": "express-013",
+      "category": "source-navigation",
+      "question": "Which source file defines the Express request prototype, and which file assigns it during request handling?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "lib/request.js",
+          "symbol": "request prototype"
+        },
+        {
+          "filePath": "lib/express.js",
+          "symbol": "createApplication"
+        },
+        {
+          "filePath": "lib/application.js",
+          "symbol": "app.handle"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "lib/request.js defines the base request prototype",
+        "lib/express.js creates an application-specific request prototype",
+        "lib/application.js assigns the application-specific prototype during handling"
+      ],
+      "actualAnswer": "The Express request prototype is created in **`lib/express.js`**.  \nIn the `createApplication` function the prototype that will be attached to each request object is defined as:\n\n```js\napp.request = Object.create(req, {\n  app: { configurable: true, enumerable: true, writable: true, value: app }\n})\n```\n(see `lib/express.js:36-56`).\n\nThe file that actually attaches this prototype to an incoming request during handling is not shown in the provided code chunks. The code that performs that assignment (typically in `lib/application.js` within the request‑handling routine) is not included, so the assignment cannot be confirmed from the supplied snippets.",
+      "sources": [
+        "lib/express.js:36-56",
+        "test/res.type.js:3-113",
+        "test/exports.js:3-82",
+        "package.json:-1--1",
+        "lib/application.js:16-482",
+        "test/acceptance/resource.js:1-68",
+        "History.md:15-54",
+        "examples/resource/index.js:7-95"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 70.21,
+      "metrics": {
+        "hit1": 1,
+        "hitK": 1,
+        "recallK": 0.6666666666666666,
+        "rr": 1.0,
+        "firstHitRank": 1
+      },
+      "judge": {
+        "points": [
+          false,
+          true,
+          false
+        ],
+        "score": 0.3333333333333333,
+        "verdict": "partial",
+        "fabrication": false,
+        "reason": "Only point 2 is addressed; points 1 and 3 are not stated, and no fabricated claims are present."
+      }
+    },
+    {
+      "id": "express-014",
+      "category": "source-navigation",
+      "question": "Which source file defines the Express response prototype, and how is it associated with an application?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "lib/response.js",
+          "symbol": "response prototype"
+        },
+        {
+          "filePath": "lib/express.js",
+          "symbol": "createApplication"
+        },
+        {
+          "filePath": "lib/application.js",
+          "symbol": "app.handle"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "lib/response.js defines the base response prototype",
+        "lib/express.js creates an application-specific response prototype",
+        "The application-specific prototype exposes the app property",
+        "app.handle assigns the prototype to the response"
+      ],
+      "actualAnswer": "The Express response prototype is created in **`lib/express.js`**.  \nWhen an application is created, `createApplication()` does the following:\n\n```js\napp.response = Object.create(res, {\n  app: { configurable: true, enumerable: true, writable: true, value: app }\n})\n```\n\n(see `lib/express.js` lines 36‑56).  \nThis line builds a prototype object from the base response class (`res`) and attaches the current application (`app`) to it.\n\nLater, in **`lib/application.js`**, every response object that is passed to a request handler has its prototype set to that same object:\n\n```js\nObject.setPrototypeOf(req, this.request)\nObject.setPrototypeOf(res, this.response)\n```\n\n(see `lib/application.js` lines 152‑178).  \n\nThus, the response prototype is defined in `lib/express.js` and is associated with an application by storing it on `app.response` and then assigning it as the prototype of every `res` object that the application handles.",
+      "sources": [
+        "test/exports.js:3-82",
+        "test/app.response.js:3-143",
+        "test/res.status.js:2-205",
+        "History.md:4-15",
+        "package.json:-1--1",
+        "lib/application.js:152-178",
+        "lib/express.js:36-56",
+        "test/support/utils.js:28-36"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 82.1,
+      "metrics": {
+        "hit1": 0,
+        "hitK": 0,
+        "recallK": 0.0,
+        "rr": 0.16666666666666666,
+        "firstHitRank": 6
+      },
+      "judge": {
+        "points": [
+          false,
+          true,
+          true,
+          false
+        ],
+        "score": 0.5,
+        "verdict": "partial",
+        "fabrication": false,
+        "reason": "Misses lib/response.js definition and app.handle assignment, but other points are correctly stated."
+      }
+    },
+    {
+      "id": "express-015",
+      "category": "test-discovery",
+      "question": "Which tests cover mounting middleware and sub-applications with app.use()?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "test/app.use.js",
+          "symbol": "app.use tests"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "Identifies test/app.use.js as the relevant test file",
+        "Summarizes only behaviors verified by the tests",
+        "Does not invent test names or assertions"
+      ],
+      "actualAnswer": "",
+      "sources": [
+        "test/app.use.js:3-542"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 55.05,
+      "metrics": {
+        "hit1": 1,
+        "hitK": 1,
+        "recallK": 1.0,
+        "rr": 1.0,
+        "firstHitRank": 1
+      },
+      "judge": {
+        "points": [
+          false,
+          false,
+          false
+        ],
+        "score": 0.0,
+        "verdict": "incorrect",
+        "fabrication": false,
+        "reason": "The system answer is empty, so it fails to identify the test file, summarize behaviors, or avoid inventing test details."
+      }
+    },
+    {
+      "id": "express-016",
+      "category": "test-discovery",
+      "question": "Which tests cover application-specific request behavior?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "test/app.request.js",
+          "symbol": "request prototype tests"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "Identifies test/app.request.js as the focused test file",
+        "Reports behaviors supported by the test contents",
+        "Does not infer exact assertions from the filename alone"
+      ],
+      "actualAnswer": "The test suite that exercises application‑specific request handling (the logic that inspects the **Accept** header, chooses a response type, and falls back when no match is found) is the file **`test/res.format.js`**.  \nIt contains the following tests that exercise that behaviour:\n\n| Test description | Lines in file |\n|-------------------|--------------|\n| *should utilize qvalues in negotiation* | 182‑190 |\n| *should allow wildcard type/subtypes* | 193‑199 |\n| *should default the Content-Type* | 202‑210 |\n| *should set the correct charset for the Content-Type* | 213‑230 |\n| *should Vary: Accept* | 233‑237 |\n| *when Accept is not present* – *should invoke the first callback* | 240‑246 |\n| *when no match is made* – *should respond with 406 not acceptable* | 249‑258 |\n\nThese tests verify that the application‑specific request‑handling logic (content‑type negotiation, charset selection, `Vary` header, 406 responses, and default behaviour when no `Accept` header is present) works as expected.",
+      "sources": [
+        "test/res.format.js:182-248",
+        "test/res.type.js:3-113",
+        "examples/static-files/index.js:7-43",
+        "History.md:15-54",
+        "History.md:4-15",
+        "Readme.md:10-50",
+        "lib/response.js:264-308",
+        "Readme.md:163-177"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 73.62,
+      "metrics": {
+        "hit1": 0,
+        "hitK": 0,
+        "recallK": 0.0,
+        "rr": 0,
+        "firstHitRank": null
+      },
+      "judge": {
+        "points": [
+          false,
+          true,
+          true
+        ],
+        "score": 0.6666666666666666,
+        "verdict": "partial",
+        "fabrication": true,
+        "reason": "It misidentifies the test file as test/res.format.js instead of test/app.request.js, but does list behaviors, and it doesn't infer assertions from the filename; the mentioned file and line numbers appear fabricated."
+      }
+    },
+    {
+      "id": "express-017",
+      "category": "test-discovery",
+      "question": "Which tests cover application-specific response behavior?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "test/app.response.js",
+          "symbol": "response prototype tests"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "Identifies test/app.response.js as the focused test file",
+        "Reports behaviors supported by the test contents",
+        "Does not infer exact assertions from the filename alone"
+      ],
+      "actualAnswer": "The tests that exercise **application‑specific response behaviour** are all the `it()` blocks in **`test/app.response.js`**.  \nThey verify that a custom method added to `app.response` is:\n\n* added to the prototype of the current app (`should extend the response prototype`);\n* isolated to the app that added it (`should only extend for the referenced app`);\n* inherited by sub‑applications (`should inherit to sub apps`);\n* overridden by a nested app (`should allow sub app to override`);\n* not leaked back to the parent (`should not pollute parent app`).\n\n**Citations**\n\n| Test description | File & line range |\n|-------------------|-------------------|\n| should extend the response prototype | `test/app.response.js:8-22` |\n| should only extend for the referenced app | `test/app.response.js:24-48` |\n| should inherit to sub apps | `test/app.response.js:50-76` |\n| should allow sub app to override | `test/app.response.js:78-108` |\n| should not pollute parent app | `test/app.response.js:110-140` |\n\nThese five `it()` blocks collectively cover all aspects of application‑specific response behavior.",
+      "sources": [
+        "test/res.status.js:2-205",
+        "test/app.response.js:3-143",
+        "History.md:4-15",
+        "History.md:15-54",
+        "Readme.md:163-177"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 67.9,
+      "metrics": {
+        "hit1": 0,
+        "hitK": 1,
+        "recallK": 1.0,
+        "rr": 0.5,
+        "firstHitRank": 2
+      },
+      "judge": {
+        "points": [
+          true,
+          true,
+          true
+        ],
+        "score": 1.0,
+        "verdict": "correct",
+        "fabrication": false,
+        "reason": "The answer names test/app.response.js, lists the behaviors the tests cover, and does not rely solely on the filename for assertions."
+      }
+    },
+    {
+      "id": "express-018",
+      "category": "test-discovery",
+      "question": "Where can I find tests for Express route error handling, and what should an answer use as evidence?",
+      "answerable": true,
+      "expectedEvidence": [
+        {
+          "filePath": "test/app.routes.error.js",
+          "symbol": "route error handling tests"
+        }
+      ],
+      "expectedAnswerPoints": [
+        "Identifies test/app.routes.error.js as relevant evidence",
+        "Explains behavior based on actual test cases",
+        "Distinguishes tests in this repository from implementation code in external dependencies"
+      ],
+      "actualAnswer": "The Express test suite includes explicit checks for route‑level error handling.  \nYou can find them in the **`test` directory**:\n\n| File | Lines showing the tests |\n|------|------------------------|\n| `test/app.routes.error.js` | 3‑62 |\n| `test/app.route.js` | 3‑197 (the “promise support” section and its nested “error handling” tests) |\n\nThese files contain `supertest` requests that deliberately trigger errors and then verify the server’s 500 responses and error‑handler behaviour, e.g. `request(app).post('/bar').expect(500, /Error: boom!/, done);` (lines 3‑15 of `app.routes.error.js`).  \n\nFor evidence, cite the relevant lines from these test files. The tests themselves demonstrate how Express routes propagate errors to the error‑handling middleware and how rejected promises are handled.",
+      "sources": [
+        "examples/error/index.js:7-53",
+        "test/app.routes.error.js:3-62",
+        "test/app.route.js:3-197",
+        "examples/route-middleware/index.js:36-48",
+        "lib/response.js:437-486"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 53.64,
+      "metrics": {
+        "hit1": 0,
+        "hitK": 1,
+        "recallK": 1.0,
+        "rr": 0.5,
+        "firstHitRank": 2
+      },
+      "judge": {
+        "points": [
+          true,
+          true,
+          false
+        ],
+        "score": 0.6666666666666666,
+        "verdict": "partial",
+        "fabrication": false,
+        "reason": "Identifies the file, explains behavior from tests, but does not explicitly distinguish repo tests from external code."
+      }
+    },
+    {
+      "id": "express-019",
+      "category": "unanswerable",
+      "question": "Where does this repository implement a built-in database connection pool, and how is its pool size configured?",
+      "answerable": false,
+      "expectedEvidence": [],
+      "expectedAnswerPoints": [],
+      "actualAnswer": "The provided code chunks do not show any implementation of a built‑in database connection pool, nor do they contain any configuration for a pool size.",
+      "sources": [
+        "History.md:15-54",
+        "package.json:-1--1",
+        "History.md:4-15",
+        "examples/content-negotiation/users.js:3-3",
+        "Readme.md:119-129",
+        "package.json",
+        "examples/mvc/controllers/user/index.js:11-22",
+        "examples/view-constructor/index.js:7-48"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 53.36,
+      "abstained": true,
+      "abstentionReason": "The answer states that no implementation or configuration for a built-in database connection pool is found in the repository."
+    },
+    {
+      "id": "express-020",
+      "category": "unanswerable",
+      "question": "What is the default timeout of the hypothetical app.setRequestTimeout() method in this repository?",
+      "answerable": false,
+      "expectedEvidence": [],
+      "expectedAnswerPoints": [],
+      "actualAnswer": "The provided code does not show a definition or usage of an `app.setRequestTimeout()` method, so the default timeout cannot be determined from the supplied snippets.",
+      "sources": [
+        "History.md:1908-3088"
+      ],
+      "requestSucceeded": true,
+      "latencySeconds": 93.59,
+      "abstained": true,
+      "abstentionReason": "The answer correctly states that the method is not defined in the repository and does not invent any default value."
+    }
+  ]
+}
