@@ -10,9 +10,24 @@ const PORT = process.env.PORT || 1010;
 const IS_PROD = process.env.NODE_ENV === "production";
 
 // Comma-separated, e.g. "https://your-frontend.vercel.app,http://localhost:5173"
-const ALLOWED_ORIGINS = process.env.ALLOWED_ORIGINS.split(",")
+const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? "http://localhost:5173")
+  .split(",")
   .map((s) => s.trim())
   .filter(Boolean);
+
+// Main site + every Vercel preview of this project (…-agnetic-xxxx.vercel.app)
+const VERCEL_RE =
+  /^https:\/\/github-repository-assistant-agnetic(-[a-z0-9-]+)?\.vercel\.app$/;
+
+app.use(
+  cors({
+    origin: (origin, cb) =>
+      cb(
+        null,
+        !origin || ALLOWED_ORIGINS.includes(origin) || VERCEL_RE.test(origin),
+      ),
+  }),
+);
 
 const GITHUB_RE = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+?(\.git)?\/?$/i;
 // No leading "-" so a branch name can never be parsed as a git flag.
