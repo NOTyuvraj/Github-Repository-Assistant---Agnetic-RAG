@@ -5,7 +5,7 @@ import remarkGfm from "remark-gfm";
 
 // Set VITE_API_URL in .env / your host's env settings. No more commenting URLs in and out.
 const API_URL =
-  import.meta.env.VITE_API_URL ||
+  import.meta.env.BCK_API_URL ||
   (import.meta.env.PROD
     ? "https://github-repository-assistant-agnetic-rag.onrender.com"
     : "http://localhost:1010");
