@@ -1,4 +1,4 @@
-# GitHub Repository Assistant — Agentic RAG
+# GitHub Repository Assistant 
  
 An AI assistant that ingests a GitHub repository and answers questions about the codebase, citing the files and line ranges it used.
  
